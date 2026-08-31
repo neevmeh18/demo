@@ -159,8 +159,14 @@ final class BlogController extends AbstractController
     }
 
     #[Route('/search', name: 'blog_search', methods: ['GET'])]
-    public function search(Request $request): Response
+    public function search(Request $request, PostRepository $posts): Response
     {
-        return $this->render('blog/search.html.twig', ['query' => (string) $request->query->get('q', '')]);
+        $query = (string) $request->query->get('q', '');
+        $results = '' !== $query ? $posts->findBySearchQuery($query) : [];
+
+        return $this->render('blog/search.html.twig', [
+            'query' => $query,
+            'results' => $results,
+        ]);
     }
 }
