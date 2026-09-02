@@ -18,6 +18,7 @@ use App\Event\CommentCreatedEvent;
 use App\Form\CommentType;
 use App\Repository\PostRepository;
 use App\Repository\TagRepository;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -167,6 +168,24 @@ final class BlogController extends AbstractController
         return $this->render('blog/search.html.twig', [
             'query' => $query,
             'results' => $results,
+        ]);
+    }
+
+    #[Route('/author/{id}', name: 'blog_author', requirements: ['id' => Requirement::POSITIVE_INT], methods: ['GET'])]
+    public function author(int $id, UserRepository $users, PostRepository $posts): Response
+    {
+        $author = $users->find($id);
+        if (null === $author) {
+            throw $this->createNotFoundException();
+        }
+
+        $authoredPosts = $posts->findBy(['author' => $author], ['publishedAt' => 'DESC']);
+        $mentions = $posts->findByContentMention($author->getFullName() ?? '');
+
+        return $this->render('blog/author.html.twig', [
+            'author' => $author,
+            'authoredPosts' => $authoredPosts,
+            'mentions' => $mentions,
         ]);
     }
 }

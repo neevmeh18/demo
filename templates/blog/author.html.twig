@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block body_id 'blog_author' %}
+
+{% block main %}
+    <h1>{{ author.fullName }}</h1>
+
+    <h2>Posts by this author</h2>
+    <ul>
+        {% for post in authoredPosts %}
+            <li>
+                <a href="{{ path('blog_post', {slug: post.slug}) }}">{{ post.title }}</a>
+                {{ post.publishedAt|format_datetime('long', 'medium', '', 'UTC') }}
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h2>Mentions across the blog</h2>
+    <ul>
+        {% for post in mentions %}
+            <li>
+                <a href="{{ path('blog_post', {slug: post.slug}) }}">{{ post.title }}</a>
+                {{ post.publishedAt|format_datetime('long', 'medium', '', 'UTC') }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}
+
+{% block sidebar %}
+    {{ parent() }}
+
+    {{ show_source_code(_self) }}
+{% endblock %}

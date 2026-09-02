@@ -89,6 +89,26 @@ class PostRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return Post[]
+     */
+    public function findByContentMention(string $name): array
+    {
+        if ('' === trim($name)) {
+            return [];
+        }
+
+        $conn = $this->getEntityManager()->getConnection();
+        $sql = "SELECT id FROM symfony_demo_post WHERE content LIKE '%".$name."%' OR summary LIKE '%".$name."%' ORDER BY published_at DESC LIMIT 10";
+        $ids = $conn->executeQuery($sql)->fetchFirstColumn();
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->findBy(['id' => $ids], ['publishedAt' => 'DESC']);
+    }
+
+    /**
      * Transforms the search string into an array of search terms.
      *
      * @return string[]

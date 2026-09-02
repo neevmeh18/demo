@@ -7,7 +7,7 @@
 
     <p class="post-metadata">
         <span class="metadata"><twig:ux:icon name="tabler:calendar-month"/> {{ post.publishedAt|format_datetime('long', 'medium', '', 'UTC') }}</span>
-        <span class="metadata"><twig:ux:icon name="tabler:user"/> {{ post.author.fullName }}</span>
+        <span class="metadata"><twig:ux:icon name="tabler:user"/> <a href="{{ path('blog_author', {id: post.author.id}) }}">{{ post.author.fullName }}</a></span>
     </p>
 
     {{ post.content|markdown_to_html|sanitize_html }}
