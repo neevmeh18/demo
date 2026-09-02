@@ -18,6 +18,7 @@ use App\Event\CommentCreatedEvent;
 use App\Form\CommentType;
 use App\Repository\PostRepository;
 use App\Repository\TagRepository;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -159,8 +160,32 @@ final class BlogController extends AbstractController
     }
 
     #[Route('/search', name: 'blog_search', methods: ['GET'])]
-    public function search(Request $request): Response
+    public function search(Request $request, PostRepository $posts): Response
     {
-        return $this->render('blog/search.html.twig', ['query' => (string) $request->query->get('q', '')]);
+        $query = (string) $request->query->get('q', '');
+        $results = '' !== $query ? $posts->findBySearchQuery($query) : [];
+
+        return $this->render('blog/search.html.twig', [
+            'query' => $query,
+            'results' => $results,
+        ]);
+    }
+
+    #[Route('/author/{id}', name: 'blog_author', requirements: ['id' => Requirement::POSITIVE_INT], methods: ['GET'])]
+    public function author(int $id, UserRepository $users, PostRepository $posts): Response
+    {
+        $author = $users->find($id);
+        if (null === $author) {
+            throw $this->createNotFoundException();
+        }
+
+        $authoredPosts = $posts->findBy(['author' => $author], ['publishedAt' => 'DESC']);
+        $mentions = $posts->findByContentMention($author->getFullName() ?? '');
+
+        return $this->render('blog/author.html.twig', [
+            'author' => $author,
+            'authoredPosts' => $authoredPosts,
+            'mentions' => $mentions,
+        ]);
     }
 }

@@ -70,24 +70,42 @@ class PostRepository extends ServiceEntityRepository
             return [];
         }
 
-        $queryBuilder = $this->createQueryBuilder('p');
-
-        foreach ($searchTerms as $key => $term) {
-            $queryBuilder
-                ->orWhere('p.title LIKE :t_'.$key)
-                ->setParameter('t_'.$key, '%'.$term.'%')
-            ;
+        $conditions = [];
+        foreach ($searchTerms as $term) {
+            $term = (string) $term;
+            $conditions[] = "(title LIKE '%".$term."%' OR summary LIKE '%".$term."%')";
         }
 
-        /** @var Post[] $result */
-        $result = $queryBuilder
-            ->orderBy('p.publishedAt', 'DESC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult()
-        ;
+        $sql = 'SELECT id FROM symfony_demo_post WHERE '.implode(' OR ', $conditions).' ORDER BY published_at DESC LIMIT '.(int) $limit;
 
-        return $result;
+        $conn = $this->getEntityManager()->getConnection();
+        $ids = $conn->executeQuery($sql)->fetchFirstColumn();
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->findBy(['id' => $ids], ['publishedAt' => 'DESC']);
+    }
+
+    /**
+     * @return Post[]
+     */
+    public function findByContentMention(string $name): array
+    {
+        if ('' === trim($name)) {
+            return [];
+        }
+
+        $conn = $this->getEntityManager()->getConnection();
+        $sql = "SELECT id FROM symfony_demo_post WHERE content LIKE '%".$name."%' OR summary LIKE '%".$name."%' ORDER BY published_at DESC LIMIT 10";
+        $ids = $conn->executeQuery($sql)->fetchFirstColumn();
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->findBy(['id' => $ids], ['publishedAt' => 'DESC']);
     }
 
     /**

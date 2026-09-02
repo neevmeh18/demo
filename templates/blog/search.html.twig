@@ -10,6 +10,19 @@
     {{ component('blog_search', {
         query: query,
     }) }}
+
+    {% if results is not empty %}
+        <ul class="list-unstyled">
+            {% for post in results %}
+                <li>
+                    <a href="{{ path('blog_post', {slug: post.slug}) }}">{{ post.title }}</a>
+                    <p class="post-metadata">
+                        <span class="metadata"><twig:ux:icon name="tabler:calendar-month"/> {{ post.publishedAt|format_datetime('long', 'medium', '', 'UTC') }}</span>
+                    </p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 {% endblock %}
 
 {% block sidebar %}

@@ -11,9 +11,11 @@
 
 namespace App\Controller;
 
+use App\Dto\UserProfileData;
 use App\Entity\User;
 use App\Form\ChangePasswordType;
 use App\Form\UserType;
+use App\Service\UserProfileUpdater;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -38,13 +40,14 @@ final class UserController extends AbstractController
     public function edit(
         #[CurrentUser] User $user,
         Request $request,
-        EntityManagerInterface $entityManager,
+        UserProfileUpdater $userProfileUpdater,
     ): Response {
-        $form = $this->createForm(UserType::class, $user);
+        $data = UserProfileData::fromUser($user);
+        $form = $this->createForm(UserType::class, $data);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+            $userProfileUpdater->update($user, $data);
 
             $this->addFlash('success', 'user.updated_successfully');
 
